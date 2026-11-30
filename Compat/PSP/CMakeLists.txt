@@ -5,7 +5,6 @@ add_compat_prx(pspcompat psp
       src/high_mem.c
       src/libertas.c
       src/overclock.c
-      src/pops4tool.c
       src/region_free.c
       src/syspatch.c
       src/usb_charge.c

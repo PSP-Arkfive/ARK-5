@@ -29,7 +29,6 @@ STMOD_HANDLER previous = NULL;
 SYSBOOT_HANDLER sysboot_prev = NULL;
 
 extern void usb_charge(u32 milis);
-extern void patchPops4Tool();
 extern int sceKernelSuspendThreadPatched(SceUID thid);
 
 static int _sceKernelBootFromForUmdMan(void)
@@ -344,11 +343,6 @@ void ARKPSPOnSystemBootedHandler()
                 sctrlMsCacheInit(drv, MSCACHE_BUFSIZE_MAX);
                 break;
         }
-    }
-
-    // fix pops on toolkits
-    if (sctrlHENIsToolKit() && sceKernelInitKeyConfig() == PSP_INIT_KEYCONFIG_POPS){
-        patchPops4Tool();
     }
 
     // Boot Complete Action done

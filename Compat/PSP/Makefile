@@ -12,7 +12,6 @@ C_OBJS = \
 	src/usb_charge.o  \
 	src/region_free.o \
 	src/overclock.o \
-	src/pops4tool.o
 		
 OBJS = \
 	$(C_OBJS) imports.o
