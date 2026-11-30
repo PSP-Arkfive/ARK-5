@@ -70,6 +70,20 @@ int _sceChkreg_6894A027(u8* a0, u32 a1){
     return -1;
 }
 
+static void patch_dve(void)
+{
+    u32 fp1 = sctrlHENFindFunction("sceDisplay_Service", "sceDve_driver", 0x77832653);
+    if (fp1 && _lw(fp1 + 0x10) == 0x00808021)
+        _sw(0x00008021, fp1 + 0x10);
+
+    u32 fp2 = sctrlHENFindFunction("sceDisplay_Service", "sceDve_driver", 0x253B69B6);
+    if (fp2 && _lw(fp2 + 0x1C) == 0x00A08821 && _lw(fp2 + 0x2C) == 0x00C08021)
+    {
+        _sw(0x00008821, fp2 + 0x1C);
+        _sw(0x00008021, fp2 + 0x2C);
+    }
+}
+
 void patch_qaflags(){
     u32 fp;
 
@@ -108,14 +122,17 @@ static int ARKSyspatchOnModuleStart(SceModule * mod)
         colorDebug(0);
         tinyFontPrintTextScreenBuf((void *)0x44000000, msx, 10, 10, mod->modname, 0xFFFFFFFF, NULL);
     }
+    #endif
 
     if (strcmp(mod->modname, "sceDisplay_Service") == 0)
     {
+        #ifdef DEBUG
         // can use screen now
         DisplaySetFrameBuf = (void*)sctrlHENFindFunction("sceDisplay_Service", "sceDisplay", 0x289D82FE);
+        #endif
+        patch_dve();
         goto flush;
     }
-    #endif
 
     if (strcmp(mod->modname, "sceController_Service") == 0){
         // Allow exiting through key combo
