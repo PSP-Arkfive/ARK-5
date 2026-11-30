@@ -74,6 +74,26 @@ void patch_scePower_Service(SceModule* mod)
     }
 }
 
+void patch_sceDisplay_Service(void)
+{
+    // int sceDve_driver_77832653(int level)
+    // override level = 0 to enforce standard v-sync/h-sync timing in digital video encoder.
+    u32 p1 = sctrlHENFindFunction("sceDisplay_Service", "sceDve_driver", 0x77832653);
+    if (p1 && _lw(p1 + 0x10) == 0x00808021) {
+        _sw(0x00008021, p1 + 0x10);
+    }
+
+    // int sceDve_driver_253B69B6(int word_a, int word_b, int word_c)
+    // override word_b = 0 and word_c = 0 to zero extra VBI metadata words
+    // but retain word_a to preserve WSS aspect ratio.
+    u32 p2 = sctrlHENFindFunction("sceDisplay_Service", "sceDve_driver", 0x253B69B6);
+    if (p2 && _lw(p2 + 0x1C) == 0x00A08821 && _lw(p2 + 0x2C) == 0x00C08021)
+    {
+        _sw(0x00008821, p2 + 0x1C);
+        _sw(0x00008021, p2 + 0x2C);
+    }
+}
+
 void patch_GameBoot(SceModule* mod){
     u32 p1 = 0;
     u32 p2 = 0;
@@ -245,6 +265,11 @@ int ARKPSPOnModuleStart(SceModule * mod){
 
     if (strcmp(mod->modname, "scePower_Service") == 0) {
         patch_scePower_Service(mod);
+        goto flush;
+    }
+
+    if (strcmp(mod->modname, "sceDisplay_Service") == 0) {
+        patch_sceDisplay_Service();
         goto flush;
     }
 
