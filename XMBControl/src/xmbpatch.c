@@ -57,7 +57,6 @@ int battery_type = -1;
 int has_hibernation = 0;
 
 SEConfigARK se_config;
-//SEConfigADR se_config2;
 
 
 char* custom_app_path = "ms0:/PSP/APP/CUSTOM/EBOOT.PBP";
@@ -80,6 +79,7 @@ enum{
     CPU_CLOCK_GAME,
     CPU_CLOCK_VSH,
     OVERCLOCK_VALUES,
+    OVERCLOCK_CLEANUP,
     WPA2_SUPPORT,
     AUTOBOOT_LAUNCHER,
     USE_EXTRA_MEM,
@@ -121,8 +121,8 @@ typedef struct
     int mode;
     int negative;
     char *item;
+    char* desc;
 } XmbControlItem;
-
 
 
 char* system_opts[] = {
@@ -273,38 +273,39 @@ char* tm_options[] = {
 
 XmbControlItem xmbitems[] =
 {
-    { SYSTEM_OPTIONS      +PLUGINS_CONTEXT+2, 0, "System Options" },
-    { ACTIVATE_CODECS     +PLUGINS_CONTEXT+2, 0, "Activate Flash and WMA Codecs" },
-    { USB_DEVICE          +PLUGINS_CONTEXT+2, 0, "USB Device" },
-    { USB_READONLY        +PLUGINS_CONTEXT+2, 0, "USB Read-Only" },
-    { USB_CHARGE          +PLUGINS_CONTEXT+2, 0, "USB Charge" },
-    { CPU_CLOCK_GAME      +PLUGINS_CONTEXT+2, 0, "CPU Clock in Game" },
-    { CPU_CLOCK_VSH       +PLUGINS_CONTEXT+2, 0, "CPU Clock in XMB" },
-    { OVERCLOCK_VALUES    +PLUGINS_CONTEXT+2, 0, "Overclock Values" },
-    { WPA2_SUPPORT        +PLUGINS_CONTEXT+2, 0, "WPA2 Support" },
-    { AUTOBOOT_LAUNCHER   +PLUGINS_CONTEXT+2, 0, "Autoboot Launcher" },
-    { USE_EXTRA_MEM       +PLUGINS_CONTEXT+2, 0, "Use Extra Memory" },
-    { MEM_STICK_SPEEDUP   +PLUGINS_CONTEXT+2, 0, "Memory Stick Cache" },
-    { INFERNO_CACHE       +PLUGINS_CONTEXT+2, 0, "Inferno Cache" },
-    { DISABLE_GO_PAUSE    +PLUGINS_CONTEXT+2, 0, "Disable PSP Go Pause" },
-    { OLD_GO_PLUGINS      +PLUGINS_CONTEXT+2, 0, "Old Plugins on ef0" },
-    { NO_HIB_DELETE       +PLUGINS_CONTEXT+2, 0, "Prevent hibernation deletion on PSP Go" },
-    { SKIP_LOGOS          +PLUGINS_CONTEXT+2, 0, "Skip Sony logos" },
-    { HIDE_PICS           +PLUGINS_CONTEXT+2, 0, "Hide PIC0 and PIC1" },
-    { HIDE_MAC            +PLUGINS_CONTEXT+2, 0, "Hide MAC Address" },
-    { HIDE_DLC            +PLUGINS_CONTEXT+2, 0, "Hide DLC" },
-    { DISABLE_LED         +PLUGINS_CONTEXT+2, 0, "Turn off LEDs" },
-    { DISABLE_UMD         +PLUGINS_CONTEXT+2, 0, "Disable UMD Drive" },
-    { DISABLE_EF0         +PLUGINS_CONTEXT+2, 0, "Disable Internal Storage"},
-    { DISABLE_ANALOG      +PLUGINS_CONTEXT+2, 0, "Disable Analog Stick" },
-    { VITA_MUTE           +PLUGINS_CONTEXT+2, 0, "Vita-style mute" },
-    { UMD_REGION          +PLUGINS_CONTEXT+2, 0, "UMD Region" },
-    { VSH_REGION          +PLUGINS_CONTEXT+2, 0, "VSH Region" },
-    { CONFIRM_BUTTON      +PLUGINS_CONTEXT+2, 0, "Confirm Button" },
-    { BATTERY_CONVERT     +PLUGINS_CONTEXT+2, 0, "Battery Convert" },
-    { QA_FLAGS            +PLUGINS_CONTEXT+2, 0, "QA Flags" },
-    { GO_PAUSE_DELETE     +PLUGINS_CONTEXT+2, 0, "Delete PSP Go Pause" },
-    { RESET_SETTINGS      +PLUGINS_CONTEXT+2, 0, "Reset Settings" },
+    { SYSTEM_OPTIONS      +PLUGINS_CONTEXT+2, 0, "System Options", "Power-related options such as shutdown or reboot." },
+    { ACTIVATE_CODECS     +PLUGINS_CONTEXT+2, 0, "Activate Flash and WMA Codecs", "One-time activation of Flash and WMA codecs without requiring internet connection." },
+    { USB_DEVICE          +PLUGINS_CONTEXT+2, 0, "USB Device", "Configure which device to use when connected to PC via USB." },
+    { USB_READONLY        +PLUGINS_CONTEXT+2, 0, "USB Read-Only", "Enable read-only mode for USB connection." },
+    { USB_CHARGE          +PLUGINS_CONTEXT+2, 0, "USB Charge", "Enable USB charging when connected to PC at any moment." },
+    { CPU_CLOCK_GAME      +PLUGINS_CONTEXT+2, 0, "CPU Clock in Game", "Set the CPU clock speed while playing games." },
+    { CPU_CLOCK_VSH       +PLUGINS_CONTEXT+2, 0, "CPU Clock in XMB", "Set the CPU clock speed while in the XMB." },
+    { OVERCLOCK_VALUES    +PLUGINS_CONTEXT+2, 0, "Overclock Values", "Configure which values to use for overclocking." },
+    { OVERCLOCK_CLEANUP   +PLUGINS_CONTEXT+2, 0, "Overclock Cleanup", "Undo Overclock when the system does a soft reboot." },
+    { WPA2_SUPPORT        +PLUGINS_CONTEXT+2, 0, "WPA2 Support", "Redirect WPA support to WPA2 for wireless connections." },
+    { AUTOBOOT_LAUNCHER   +PLUGINS_CONTEXT+2, 0, "Autoboot Launcher", "Automatically boot the custom launcher on system start." },
+    { USE_EXTRA_MEM       +PLUGINS_CONTEXT+2, 0, "Use Extra Memory", "Configure how extra RAM is used by the system." },
+    { MEM_STICK_SPEEDUP   +PLUGINS_CONTEXT+2, 0, "Memory Stick Cache", "Enable caching for the memory stick to improve performance." },
+    { INFERNO_CACHE       +PLUGINS_CONTEXT+2, 0, "Inferno Cache", "Configure the caching strategy for Inferno ISO Driver." },
+    { DISABLE_GO_PAUSE    +PLUGINS_CONTEXT+2, 0, "Disable PSP Go Pause", "Disable the pause feature on PSP Go." },
+    { OLD_GO_PLUGINS      +PLUGINS_CONTEXT+2, 0, "Old Plugins on ef0", "Redirect old plugins that use ms0 to ef0 on PSP Go." },
+    { NO_HIB_DELETE       +PLUGINS_CONTEXT+2, 0, "Prevent hibernation deletion on PSP Go", "Prevent the system from deleting paused game on PSP Go." },
+    { SKIP_LOGOS          +PLUGINS_CONTEXT+2, 0, "Skip Sony logos", "Skip Sony bootup animations." },
+    { HIDE_PICS           +PLUGINS_CONTEXT+2, 0, "Hide PIC0 and PIC1", "Hide the game's PIC0 and PIC1 images from the system." },
+    { HIDE_MAC            +PLUGINS_CONTEXT+2, 0, "Hide MAC Address", "Hide the system's MAC address from being displayed." },
+    { HIDE_DLC            +PLUGINS_CONTEXT+2, 0, "Hide DLC", "Hide DLC content from being displayed." },
+    { DISABLE_LED         +PLUGINS_CONTEXT+2, 0, "Turn off LEDs", "Disable the system LEDs to save battery." },
+    { DISABLE_UMD         +PLUGINS_CONTEXT+2, 0, "Disable UMD Drive", "Disable the UMD drive to prevent usage." },
+    { DISABLE_EF0         +PLUGINS_CONTEXT+2, 0, "Disable Internal Storage", "Disable the internal storage (ef0) of the PSP Go system." },
+    { DISABLE_ANALOG      +PLUGINS_CONTEXT+2, 0, "Disable Analog Stick", "Disable the analog stick input on the system." },
+    { VITA_MUTE           +PLUGINS_CONTEXT+2, 0, "Vita-style mute", "Enable Vita-style mute functionality. Mutes by pressing both Volume buttons simultaneously." },
+    { UMD_REGION          +PLUGINS_CONTEXT+2, 0, "UMD Region", "Change the UMD region on the fly." },
+    { VSH_REGION          +PLUGINS_CONTEXT+2, 0, "VSH Region", "Configure a fake region for VSH." },
+    { CONFIRM_BUTTON      +PLUGINS_CONTEXT+2, 0, "Confirm Button", "Set the system-wide button used for confirmation actions." },
+    { BATTERY_CONVERT     +PLUGINS_CONTEXT+2, 0, "Battery Convert", "Convert battery to and from Pandora." },
+    { QA_FLAGS            +PLUGINS_CONTEXT+2, 0, "QA Flags", "Configure QA flags for the system." },
+    { GO_PAUSE_DELETE     +PLUGINS_CONTEXT+2, 0, "Delete PSP Go Pause", "Delete paused game (hibernation)." },
+    { RESET_SETTINGS      +PLUGINS_CONTEXT+2, 0, "Reset Settings", "Reset system settings to default values." },
 };
 
 struct {
@@ -323,6 +324,7 @@ struct {
     ITEM_OPT(clock_settings), // Clock Game
     ITEM_OPT(clock_settings), // Clock VSH
     ITEM_OPT(overclockvalues_settings), // Overclock Values
+    ITEM_OPT(boolean_settings), // Overclock Cleanup
     ITEM_OPT(boolean_settings), // WPA2 ( Thanks again @Moment )
     ITEM_OPT(boolean_settings), // Autoboot Launcher
     ITEM_OPT(highmem_settings), // Extra RAM
@@ -357,6 +359,7 @@ struct {
     {"1.50 ARK", "DCARK/150/reboot150.prx", PSP_1000},
     {"5.00 M33-7", "500M33/reboot.prx", PSP_3000},
     {"5.50 M33-7", "550M33/reboot.prx", PSP_3000},
+    {"5.70 M33-7", "570M33/reboot.prx", PSP_GO},
     {"6.20 PRO-D", "620PRO/reboot.prx", PSP_GO},
     {"6.20 LME-3", "620LME/reboot.prx", PSP_GO},
     {"6.39 PRO-D", "639PRO/reboot.prx", PSP_9000},
@@ -427,13 +430,13 @@ static unsigned char signup_item[] __attribute__((aligned(16))) = {
     0x69, 0x67, 0x6e, 0x75, 0x70,
 };
 
-
 static unsigned char ps_store_item[] __attribute__((aligned(16))) = {
     0x2c, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x1e, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x01, 0x00, 0x00, 0x46, 
     0x56, 0x00, 0x00, 0x46, 0x5a, 0x00, 0x00, 0x47, 0x44, 0x00, 0x00, 0x6d, 0x73, 0x67, 0x5f, 0x70, 
     0x73, 0x5f, 0x73, 0x74, 0x6f, 0x72, 0x65,
 };
+
 static unsigned char information_board_item[] __attribute__((aligned(16))) = {
     0x2e, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x1e, 0x00, 0x00, 0x00, 0x08, 0x00, 0x00, 0x00, 
     0x08, 0xdf, 0x09, 0x0a, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x01, 0x00, 0x00, 0x46, 
@@ -446,6 +449,7 @@ void ClearCaches()
     sceKernelDcacheWritebackAll();
     kuKernelIcacheInvalidateAll();
 }
+
 void scanTimeMachineInstallations(){
     SceIoStat stat;
     char path[256];
@@ -595,12 +599,6 @@ void reset_ark_settings(){
         "always, noanalog, off\n"
         "always, vitamute, on\n"
         "always, qaflags, on\n"
-        "\n"
-        "# The following games don't like Inferno Cache\n"
-        "# Luxor - The Wrath of Set (the other Luxor game works fine)\n"
-        "ULUS10201, infernocache, off\n"
-        "# Flat-Out Head On (both US and EU)\n"
-        "ULUS10328 ULES00968, infernocache, off\n"
     ;
 
     char arkMenuPath[ARK_PATH_SIZE];
@@ -668,7 +666,6 @@ void import_classic_plugins(int devpath, int cleanup) {
         }
     }
     sceIoClose(game);
-
 
     memset(buf, 0, chunksize);
 
@@ -767,6 +764,7 @@ void findAllTranslatableStrings(){
     
     for (int i=0; i<NELEMS(xmbitems); i++){
         language_strings[n_translated++].orig = xmbitems[i].item;
+        language_strings[n_translated++].orig = xmbitems[i].desc;
     }
 
     for (int i=0; i<NELEMS(item_opts); i++){
@@ -1026,9 +1024,9 @@ int ExecuteActionPatched(int action, int action_arg)
 {
     int old_is_cfw_config = is_cfw_config;
 
-    if(action == sysconf_console_action)
+    if (action == sysconf_console_action)
     {
-        if(action_arg == sysconf_config_action_arg)
+        if (action_arg == sysconf_config_action_arg)
         {
             is_cfw_config = 1;
             action = sysconf_console_action;
@@ -1053,11 +1051,10 @@ int ExecuteActionPatched(int action, int action_arg)
         }
         else is_cfw_config = 0;
     }
-    if(old_is_cfw_config != is_cfw_config)
+    if (old_is_cfw_config != is_cfw_config)
     {
         memset(backup, 0, sizeof(backup));
         context_mode = 0;
-
         unload = 1;
     }
 
@@ -1109,7 +1106,8 @@ int skipSetting(int i){
         i == UMD_REGION ||
         i == GO_PAUSE_DELETE ||
         i == VITA_MUTE ||
-        i == OVERCLOCK_VALUES
+        i == OVERCLOCK_VALUES ||
+        i == OVERCLOCK_CLEANUP
     );
     else if (psp_model == PSP_1000) return (
         i == USB_CHARGE ||
@@ -1143,7 +1141,7 @@ int skipSetting(int i){
 
 void OnInitMenuPspConfigPatched()
 {
-    if(is_cfw_config == 1)
+    if (is_cfw_config == 1)
     {
         if (((u32*)sysconf_option)[2] == 0)
         {
@@ -1179,7 +1177,7 @@ void OnInitMenuPspConfigPatched()
                     continue;
                 }
                 else{
-                    AddSysconfContextItem(xmbitems[i].item, NULL, xmbitems[i].item);
+                    AddSysconfContextItem(xmbitems[i].item, xmbitems[i].desc, xmbitems[i].item);
                 }
             }
         }
@@ -1235,7 +1233,7 @@ SceSysconfItem *GetSysconfItemPatched(void *a0, void *a1)
 {
     SceSysconfItem *item = GetSysconfItem(a0, a1);
 
-    if(is_cfw_config == 1)
+    if (is_cfw_config == 1)
     {
         int i;
         for(i = 0; i < NELEMS(xmbitems); i++)
@@ -1277,7 +1275,7 @@ wchar_t *scePafGetTextPatched(void *a0, char *name)
 {
     if(name)
     {
-        if(is_cfw_config == 1 || strncmp(name, "xmbmsg", 6)==0)
+        if (is_cfw_config == 1 || strncmp(name, "xmbmsg", 6) == 0)
         {
             char* translated = findTranslation(name);
             char* star = NULL;
@@ -1380,7 +1378,7 @@ int vshGetRegistryValuePatched(u32 *option, char *name, void *arg2, int size, in
     if(name)
     {
 
-        if(is_cfw_config == 1)
+        if (is_cfw_config == 1)
         {
             if (battery_type>=0)
                 config.convert_battery = battery_type;
@@ -1396,6 +1394,7 @@ int vshGetRegistryValuePatched(u32 *option, char *name, void *arg2, int size, in
                 config.clock_game,        
                 config.clock_vsh,
                 config.overclock_table,
+                config.overclock_cleanup,
                 config.wpa2,           
                 config.launcher,        
                 config.highmem,        	
@@ -1483,6 +1482,7 @@ int vshSetRegistryValuePatched(u32 *option, char *name, int size, int *value)
                 &config.clock_game,
                 &config.clock_vsh,
                 &config.overclock_table,
+                &config.overclock_cleanup,
                 &config.wpa2,
                 &config.launcher,
                 &config.highmem,
@@ -1687,7 +1687,7 @@ int PAF_Resource_GetPageNodeByID_Patched(void *resource, char *name, SceRcoEntry
 
     if(name)
     {
-        if(is_cfw_config == 1 || is_cfw_config == 2)
+        if (is_cfw_config == 1 || is_cfw_config == 2)
         {
             if(strcmp(name, "page_psp_config_umd_autoboot") == 0)
             {

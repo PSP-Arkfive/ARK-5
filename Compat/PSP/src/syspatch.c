@@ -139,14 +139,14 @@ static int sceGpioPortReadPatched(void) {
 }
 
 // This patch injects Inferno with no ISO to simulate an empty UMD drive on homebrew
-int (*_sctrlKernelLoadExecVSHWithApitype)(int apitype, const char * file, struct SceKernelLoadExecVSHParam * param) = NULL;
+int (*_sctrlKernelLoadExecVSHWithApitypeNoUMD)(int apitype, const char * file, struct SceKernelLoadExecVSHParam * param) = NULL;
 int sctrlKernelLoadExecVSHWithApitypeNoUMD(int apitype, const char * file, struct SceKernelLoadExecVSHParam * param)
 {
     if (apitype < 0x123 && apitype > 0x126 && sctrlSEGetBootConfFileIndex() != MODE_INFERNO){ // homebrew API not using Inferno
         sctrlSESetBootConfFileIndex(MODE_INFERNO); // force inferno to simulate UMD drive
         sctrlSESetUmdFile(""); // empty UMD drive (makes sceUmdCheckMedium return false)
     }
-    return _sctrlKernelLoadExecVSHWithApitype(apitype, file, param);
+    return _sctrlKernelLoadExecVSHWithApitypeNoUMD(apitype, file, param);
 }
 
 int (*_sceSysconCtrlLEDOrig)(int, int);
@@ -179,7 +179,7 @@ void disableUMD(){
             }
         }
         // patch loadexec to use inferno for UMD drive emulation (needed for some homebrews to load)
-        HIJACK_FUNCTION(K_EXTRACT_IMPORT(sctrlKernelLoadExecVSHWithApitype), sctrlKernelLoadExecVSHWithApitypeNoUMD, _sctrlKernelLoadExecVSHWithApitype);
+        HIJACK_FUNCTION(K_EXTRACT_IMPORT(sctrlKernelLoadExecVSHWithApitype), sctrlKernelLoadExecVSHWithApitypeNoUMD, _sctrlKernelLoadExecVSHWithApitypeNoUMD);
         // patch GPIO to disable UMD drive electrically
         u32 sceGpioPortRead = sctrlHENFindFunction("sceLowIO_Driver", "sceGpio_driver", 0x4250D44A);
         REDIRECT_FUNCTION(sceGpioPortRead, sceGpioPortReadPatched);
@@ -350,6 +350,34 @@ flush:
     return 0;
 }
 
+int (*_sctrlKernelLoadExecVSHWithApitype)(int apitype, const char * file, struct SceKernelLoadExecVSHParam * param) = NULL;
+int sctrlKernelLoadExecVSHWithApitypePatched(int apitype, const char * file, struct SceKernelLoadExecVSHParam * param)
+{
+    cancelOverclock();
+    return _sctrlKernelLoadExecVSHWithApitype(apitype, file, param);
+}
+
+int (*_sctrlKernelExitVSH)(struct SceKernelLoadExecVSHParam * param) = NULL;
+int sctrlKernelExitVSHPatched(struct SceKernelLoadExecVSHParam * param)
+{
+    cancelOverclock();
+    return _sctrlKernelExitVSH(param);
+}
+
+int (*_sceKernelExitGame)() = NULL;
+int sceKernelExitGamePatched()
+{
+    cancelOverclock();
+    return _sceKernelExitGame();
+}
+
+int (*_sceKernelExitGameWithStatus)(int) = NULL;
+int sceKernelExitGameWithStatusPatched(int status)
+{
+    cancelOverclock();
+    return _sceKernelExitGameWithStatus(status);
+}
+
 void ARKPSPOnSystemBootedHandler()
 {
     // handle mscache
@@ -368,6 +396,13 @@ void ARKPSPOnSystemBootedHandler()
                 sctrlMsCacheInit(drv, MSCACHE_BUFSIZE_MAX);
                 break;
         }
+    }
+
+    if (se_config->overclock_cleanup){
+        HIJACK_FUNCTION(K_EXTRACT_IMPORT(sctrlKernelLoadExecVSHWithApitype), sctrlKernelLoadExecVSHWithApitypePatched, _sctrlKernelLoadExecVSHWithApitype);
+        HIJACK_FUNCTION(K_EXTRACT_IMPORT(sctrlKernelExitVSH), sctrlKernelExitVSHPatched, _sctrlKernelExitVSH);
+        HIJACK_FUNCTION(sctrlHENFindFunction("sceLoadExec", "LoadExecForUser", 0x05572A5F), sceKernelExitGamePatched, _sceKernelExitGame);
+        HIJACK_FUNCTION(sctrlHENFindFunction("sceLoadExec", "LoadExecForUser", 0x2AC9954B), sceKernelExitGameWithStatusPatched, _sceKernelExitGameWithStatus);
     }
 
     // Boot Complete Action done

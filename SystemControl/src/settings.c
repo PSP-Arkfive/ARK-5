@@ -80,6 +80,9 @@ static void settingsHandler(const char* path, u8 enabled){
         else if (strcasecmp(c+1, "table1") == 0) se_config.overclock_table = 1;
         else if (strcasecmp(c+1, "table2") == 0) se_config.overclock_table = 2;
     }
+    else if (strcasecmp(path, "overclock_cleanup") == 0){ // overclock cleanup
+        se_config.overclock_cleanup = enabled;
+    }
     else if (strcasecmp(path, "wpa2") == 0){ // wpa2 support
         se_config.wpa2 = enabled;
     }

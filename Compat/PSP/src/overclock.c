@@ -319,6 +319,7 @@ void overclockHandler(int cpu, int bus){
     if (cpu > DEFAULT_FREQUENCY && cpu <= MAX_ALLOWED_FREQUENCY && cpu > currFreq) {
         targetFreq = cpu;
         adjustValues();
+        if (se_config->overclock_cleanup) cancelOverclock();
         doOverclock();
     }
     else {

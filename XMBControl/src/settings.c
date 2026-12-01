@@ -75,6 +75,10 @@ static int processConfigLine(char* runlevel, char* path, char* enabled){
         convertClockConfig(opt, CPU_BUS_CLOCK_133);
         return 1;
     }
+    else if (strcasecmp(path, "overclock_cleanup") == 0){
+        config.overclock_cleanup = opt;
+        return 1;
+    }
     else if (strcasecmp(path, "wpa2") == 0){
         config.wpa2 = opt;
         return 1;
@@ -260,6 +264,7 @@ void loadSettings(){
     FIX_BOOLEAN(config.vitamute);
     FIX_BOOLEAN(config.qaflags);
     FIX_BOOLEAN(config.wpa2);
+    FIX_BOOLEAN(config.overclock_cleanup);
 }
 
 static void processSetting(int fd, char* line, char* name, int setting){
@@ -328,6 +333,7 @@ void saveSettings(){
         case 1: processSetting(fd, line, "overclockvalues:table1", 1); break;
         case 2: processSetting(fd, line, "overclockvalues:table2", 1); break;
     }
+    processSetting(fd, line, "overclock_cleanup", config.overclock_cleanup);
 
     processSetting(fd, line, "wpa2", config.wpa2);
     processSetting(fd, line, "launcher", config.launcher);
