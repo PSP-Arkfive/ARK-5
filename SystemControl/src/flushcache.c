@@ -22,10 +22,10 @@
 // Flush Instruction and Data Cache
 void sctrlFlushCache()
 {
-    // Flush Instruction Cache
-    sceKernelIcacheInvalidateAll();
-    
     // Flush Data Cache
     sceKernelDcacheWritebackInvalidateAll();
+    
+    // Flush Instruction Cache
+    sceKernelIcacheInvalidateAll();
 }
 
