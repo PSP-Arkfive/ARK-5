@@ -365,6 +365,7 @@ struct {
     {"6.20 LME-3", "620LME/reboot.prx", PSP_1000, PSP_GO},
     {"6.39 PRO-D", "639PRO/reboot.prx", PSP_1000, PSP_9000},
     {"6.39 LME-3", "639LME/reboot.prx", PSP_1000, PSP_9000},
+    {"6.60 Testing Tool ARK", "660TTARK/reboot.prx", PSP_1000, PSP_1000},
     {"6.61 PRO-D", "661PRO/reboot.prx", PSP_1000, PSP_STREET},
     {"6.61 LME-3", "661LME/reboot.prx", PSP_1000, PSP_STREET},
     {"6.61 DC-ARK", "DCARK/reboot.prx", PSP_1000, PSP_STREET},
@@ -445,11 +446,6 @@ static unsigned char information_board_item[] __attribute__((aligned(16))) = {
     0x6e, 0x66, 0x6f, 0x72, 0x6d, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x5f, 0x62, 0x6f, 0x61, 0x72, 0x64,
 };
 
-void ClearCaches()
-{
-    sceKernelDcacheWritebackAll();
-    kuKernelIcacheInvalidateAll();
-}
 
 void scanTimeMachineInstallations(){
     SceIoStat stat;
@@ -1802,7 +1798,7 @@ void PatchVshMain(u32 text_addr, u32 text_size)
             patches--;
         }
     }
-    ClearCaches();
+    sctrlFlushCache();
 }
 
 void PatchAuthPlugin(u32 text_addr, u32 text_size)
@@ -1819,7 +1815,7 @@ void PatchAuthPlugin(u32 text_addr, u32 text_size)
             break;
         }
     }
-    ClearCaches();
+    sctrlFlushCache();
 }
 
 void PatchSysconfPlugin(u32 text_addr, u32 text_size)
@@ -1883,7 +1879,7 @@ void PatchSysconfPlugin(u32 text_addr, u32 text_size)
         }
     }
 
-    ClearCaches();
+    sctrlFlushCache();
 }
 
 int OnModuleStart(SceModule *mod)
