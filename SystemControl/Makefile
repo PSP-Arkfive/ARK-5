@@ -43,6 +43,8 @@ OBJS = \
 	src/setlongjmp.o
 	
 all: $(TARGET).prx
+	psp-fixup-imports -m nidmap.txt $<
+
 INCDIR = include
 CFLAGS = -std=c99 -Oz -G0 -Wall -fno-pic
 CXXFLAGS = $(CFLAGS) -fno-exceptions -fno-rtti
