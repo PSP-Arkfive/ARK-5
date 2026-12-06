@@ -9,6 +9,7 @@ extern void (*origSetClockFrequency)(int cpu, int bus);
 
 void initOverclock();
 void overclockHandler(int cpu, int bus);
+void prepareOverclock();
 void doOverclock();
 void cancelOverclock();
 
