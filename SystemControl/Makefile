@@ -52,21 +52,14 @@ ASFLAGS = $(CFLAGS)
 
 BUILD_PRX = 1
 PRX_EXPORTS = exports.exp
+NO_FIXUP_IMPORTS=1
 
 USE_KERNEL_LIBC=1
 USE_KERNEL_LIBS=1
 
 LIBDIR =
 LDFLAGS = -nostartfiles
-LIBS = -lmicrolz \
-	-lpspsemaphore_660 \
-	-lpspinit_kernel_660   \
-	-lpspsysmem_kernel_660  \
-	-lpspsysclib_kernel_660  \
-	-lpsploadcore_kernel_660  \
-	-lpspmodulemgr_kernel_660  \
-	-lpspthreadman_kernel_660   \
-	-lpspinterruptmanager_kernel_660 \
+LIBS = -lmicrolz -lpspsemaphore_660 -lpspsysclib_kernel_660
 
 PSP_FW_VERSION = 660
 
