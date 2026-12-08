@@ -183,6 +183,28 @@ void readCustomConfig(){
     sceIoClose(fd);
 }
 
+static int readKeysBin(unsigned char *key)
+{
+    int fd;
+    char keysname[256];
+    char* ebootname = sceKernelInitFileName();
+    strcpy(keysname, ebootname);
+
+    // check if we have a keys.bin file alongside the eboot
+    char* slash = strrchr(keysname, '/');
+    if (!slash) return 1;
+
+    strcpy(slash+1, "KEYS.BIN");
+
+    fd = sceIoOpen(keysname, PSP_O_RDONLY, 0777);
+    if (fd < 0) return 1;
+
+    sceIoRead(fd, key, 16);
+    sceIoClose(fd);
+
+    return 0;
+}
+
 static int checkFileDecrypted(const char *filename)
 {
     SceUID fd = -1;
@@ -671,6 +693,9 @@ static int _sceNpDrmGetVersionKey(unsigned char * key, unsigned char * act, unsi
     char* filename = sceKernelInitFileName();
 
     result = (*sceNpDrmGetVersionKey)(key, act, rif, flags);
+
+    if (result)
+        result = readKeysBin(key);
 
     if (result)
         result = myGetVersionKey(key, filename);
