@@ -46,6 +46,25 @@ static struct {
     {"ULES00968", 0, 1}
 };
 
+static struct {
+    char* gameid;
+    u8 umdspeed;
+    u8 umdseek;
+} umd_speed_gameid[] = {
+    {"ULES00590", 1, 1},   // Aces of War (EU)
+    {"ULJM05075", 1, 1}, // Aces of War (JP)
+};
+
+static struct {
+    char* modname;
+    u8 umdspeed;
+    u8 umdseek;
+} umd_speed_modname[] = {
+    {"Megpoid", 1, 1},   // Megpoid the Music
+    {"BAMG", 2, 2}, // Bust a Move Ghost
+};
+
+
 static int (*utilityGetParam)(int, int*) = NULL;
 static int getParamFixed_ULJM05221(int param, int* value){
     int res = utilityGetParam(param, value);
@@ -79,20 +98,6 @@ void applyFixesByModule(SceModule* mod){
 		//Read speed fixes under cmd 0x01F30003
     }
 
-    // fix games with read speed issues
-	else if (strcmp(mod->modname, "BAMG") == 0 || // Bust-a-Move
-            strcmp(mod->modname, "Megpoid") == 0) // Megpoid the Music
-    {
-        if (se_config->umdseek == 0 && se_config->umdspeed == 0){
-            void (*SetUmdDelay)(int, int) = (void*)sctrlHENFindFunction("PRO_Inferno_Driver", "inferno_driver", 0xB6522E93);
-            if (SetUmdDelay) {
-				SetUmdDelay(1, 1);
-			}
-            se_config->umdseek = 1;
-            se_config->umdspeed = 1;
-        }
-	}
-
     // fix Pangya
     else if (strcmp(mod->modname, "projectg_psp") == 0){
         if (strcasecmp("ULUS10438", gameid) == 0) { // USA
@@ -124,6 +129,20 @@ void applyFixesByModule(SceModule* mod){
         sctrlHookImportByNID(mod, "scePower", 0xFDB5BFE9, (void*)222); // scePowerGetCpuClockFrequencyInt
         sctrlHookImportByNID(mod, "scePower", 0xBD681969, (void*)111); // scePowerGetBusClockFrequencyInt
     }
+    else if (se_config->umdseek == 0 && se_config->umdspeed == 0){
+        // fix games with read speed issues
+	    for (int i = 0; i < NELEMS(umd_speed_modname); i++) {
+            if (strcmp(mod->modname, umd_speed_modname[i].modname) == 0 )
+            {
+                se_config->umdseek = umd_speed_modname[i].umdseek;
+                se_config->umdspeed = umd_speed_modname[i].umdspeed;
+                void (*SetUmdDelay)(int, int) = (void*)sctrlHENFindFunction("PRO_Inferno_Driver", "inferno_driver", 0xB6522E93);
+                if (SetUmdDelay) {
+                    SetUmdDelay(se_config->umdseek, se_config->umdspeed);
+                }
+            }
+        }
+    }
 
     sctrlFlushCache();
 }
@@ -138,16 +157,18 @@ void applyFixesByGameId(){
         utilityGetParam = (void*)sctrlHENFindFunction("sceUtility_Driver", "sceUtility", 0xA5DA2406);
         sctrlHENPatchSyscall(utilityGetParam, getParamFixed_ULJM05221);
     }
-
-    // Patch games that have issues with high read speeds
-    else if (strcasecmp("ULES00590", gameid) == 0   // Aces of War (EU)
-            || strcasecmp("ULJM05075", gameid) == 0 // Aces of War (JP)
-    ){
-        if (se_config->umdseek == 0 && se_config->umdspeed == 0){
-            void (*SetUmdDelay)(int, int) = (void*)sctrlHENFindFunction("PRO_Inferno_Driver", "inferno_driver", 0xB6522E93);
-            if (SetUmdDelay) SetUmdDelay(1, 1);
-            se_config->umdseek = 1;
-            se_config->umdspeed = 1;
+    else if (se_config->umdseek == 0 && se_config->umdspeed == 0){
+        // fix games with read speed issues
+	    for (int i = 0; i < NELEMS(umd_speed_gameid); i++) {
+            if (strcasecmp(gameid, umd_speed_gameid[i].gameid) == 0 )
+            {
+                se_config->umdseek = umd_speed_gameid[i].umdseek;
+                se_config->umdspeed = umd_speed_gameid[i].umdspeed;
+                void (*SetUmdDelay)(int, int) = (void*)sctrlHENFindFunction("PRO_Inferno_Driver", "inferno_driver", 0xB6522E93);
+                if (SetUmdDelay) {
+                    SetUmdDelay(se_config->umdseek, se_config->umdspeed);
+                }
+            }
         }
     }
     // patch games that have issues with cache
