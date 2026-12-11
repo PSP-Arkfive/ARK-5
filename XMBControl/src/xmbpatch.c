@@ -359,6 +359,7 @@ struct {
 } tm_paths[] = {
     {"1.50 ARK", "DCARK/150/reboot150.prx", PSP_1000, PSP_1000},
     {"5.00 M33-7", "500M33/reboot.prx", PSP_1000, PSP_3000},
+    {"5.02 Testing Tool M33-7", "502TTM33/reboot.prx", PSP_1000, PSP_1000},
     {"5.50 M33-7", "550M33/reboot.prx", PSP_1000, PSP_3000},
     {"5.70 M33-7", "570M33/reboot.prx", PSP_4000, PSP_GO},
     {"6.20 PRO-D", "620PRO/reboot.prx", PSP_1000, PSP_GO},
