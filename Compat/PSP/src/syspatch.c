@@ -276,6 +276,8 @@ int ARKPSPOnModuleStart(SceModule * mod){
     if (strcmp(mod->modname, "sceMediaSync") == 0) {
         // Handle some settings
         processSettings();
+        // Get the PLL ready for overclocking while the system is still booting
+        prepareOverclock();
         goto flush;
     }
 
@@ -426,6 +428,10 @@ int StartModuleHandler(int modid, SceSize argsize, void * argp, int * modstatus,
 }
 
 static int power_event_handler(int ev_id, char *ev_name, void *param, int *result){
+    if (ev_id == 0x10000 && targetFreq > DEFAULT_FREQUENCY) { // first resume phase
+        // the resume has put Sony's PLL multiplier back, get it ready again before doOverclock()
+        prepareOverclock();
+    }
     if (ev_id == 0x400000) { // resume complete
         // do overclock if enabled
         if (targetFreq > DEFAULT_FREQUENCY){ // overclock enabled

@@ -235,6 +235,34 @@ static void adjustValues(){
   }
 }
 
+// Sony leaves the PLL multiplier at 9/1 (0x0901) after a cold boot, and puts it back after a resume
+// from standby. doOverclock() switches it to ARK's num/den format (180/20 with table 1, the same
+// 333 MHz) right before ramping up. Measured on a PSP-2000 with table 1: making that switch there
+// freezes the console (at game start, and at resume when ARK redoes the overclock), also without
+// the second write in adjustPLLMultiplier(); making it early, while the system is booting or at
+// the first resume phase, always worked. So switch as early as possible: doOverclock() then finds
+// num/den already set and only ramps. Only the measured state is touched (Sony's 9/1, the high
+// half ARK writes anyway and ARK's ratio index); the frequency does not change.
+void prepareOverclock() {
+  adjustValues();
+
+  const u32 mul = hw(0xbc1000fc);
+  const u32 index = hw(0xbc100068) & 0x0f;
+  sync();
+
+  if ((mul & 0xffff) != 0x0901 || (mul >> 16) != pll_mul_msb || index != pll_ratio_index) {
+    return;
+  }
+
+  const u32 defaultNum = (u32)(((float)(DEFAULT_FREQUENCY * pll_den)) / ((float)pll_base_freq));
+
+  int intr;
+  suspendCpuIntr(intr);
+  hw(0xbc1000fc) = (mul & 0xffff0000) | (defaultNum << 8) | pll_den;
+  settle();
+  resumeCpuIntr(intr);
+}
+
 void doOverclock() {
 
   origSetClockFrequency(DEFAULT_FREQUENCY, DEFAULT_FREQUENCY/2);
