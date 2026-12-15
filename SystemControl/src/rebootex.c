@@ -71,6 +71,7 @@ void backupRebootBuffer(void)
 void restoreRebootBuffer(void)
 {
     u8* rebootex = custom_rebootex; // try custom rebootex from sctrlHENSetRebootexOverride
+    u32 rebootex_size = custom_rebootex_size;
     if (rebootex == NULL) return; // can't inject custom rebootex, make sure compat layer has defined one using sctrlHENSetRebootexOverride
 
     // clean rebootex memory
@@ -80,7 +81,7 @@ void restoreRebootBuffer(void)
     if (rebootex[0] == 0x1F && rebootex[1] == 0x8B) // gzip packed rebootex
         sceKernelGzipDecompress((unsigned char *)REBOOTEX_TEXT, REBOOTEX_MAX_SIZE, rebootex, NULL);
     else // plain payload
-        memcpy((void *)REBOOTEX_TEXT, rebootex, REBOOTEX_MAX_SIZE);
+        memcpy((void *)REBOOTEX_TEXT, rebootex, rebootex_size);
 
     // Restore Reboot Buffer Configuration
     if (custom_rebootex_config && custom_rebootex_config_size){
