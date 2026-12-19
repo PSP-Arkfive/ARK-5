@@ -360,6 +360,7 @@ struct {
     {"1.50 ARK", "DCARK/150/reboot150.prx", PSP_1000, PSP_1000},
     {"4.01 M33-7", "401M33/reboot.prx", PSP_1000, PSP_2000},
     {"4.20 M33-7", "420M33/reboot.prx", PSP_3000, PSP_3000},
+    {"4.21 M33-7", "421M33/reboot.prx", PSP_3000, PSP_3000},
     {"5.00 M33-7", "500M33/reboot.prx", PSP_1000, PSP_3000},
     {"5.02 Testing Tool M33-7", "502TTM33/reboot.prx", PSP_1000, PSP_1000},
     {"5.50 M33-7", "550M33/reboot.prx", PSP_1000, PSP_3000},
