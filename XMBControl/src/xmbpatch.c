@@ -26,6 +26,8 @@
 #include <pspsdk.h>
 #include <pspkernel.h>
 #include <psppower.h>
+#include <pspsyscon.h>
+#include <psppayloadex.h>
 #include <psputility_sysparam.h>
 
 #include <systemctrl_ark.h>
@@ -358,7 +360,9 @@ struct {
     int max_model;
 } tm_paths[] = {
     {"1.50 ARK", "DCARK/150/reboot150.prx", PSP_1000, PSP_1000},
+    {"1.50 ARK 02g", "DCARK/15002g/reboot15002g.prx", PSP_2000, PSP_2000},
     {"4.01 M33-7", "401M33/reboot.prx", PSP_1000, PSP_2000},
+    {"4.01 Testing Tool M33-7", "401TTM33/reboot.prx", PSP_1000, PSP_1000},
     {"4.20 M33-7", "420M33/reboot.prx", PSP_3000, PSP_3000},
     {"4.21 M33-7", "421M33/reboot.prx", PSP_3000, PSP_3000},
     {"5.00 M33-7", "500M33/reboot.prx", PSP_1000, PSP_3000},
