@@ -219,9 +219,21 @@ char* infernocache_settings[] = {
 
 char* umdregion_settings[] = {
     "Default",
-    "America",
-    "Europe",
-    "Japan",
+    "Region 1",
+    "Region 2",
+    "Region 3",
+    "Region 4",
+    "Region 5",
+};
+
+// SEConfig value for each entry of umdregion_settings
+static const u8 umdregion_values[] = {
+    UMD_REGION_DEFAULT,
+    UMD_REGION_AMERICA,
+    UMD_REGION_EUROPE,
+    UMD_REGION_HONGKONG,
+    UMD_REGION_AUSTRALIA,
+    UMD_REGION_HONGKONG + 1, // Russia
 };
 
 char* vshregion_settings[] = {
@@ -544,7 +556,7 @@ void recreate_umd_keys(void) {
     memset(&args, 0, sizeof(args));
 
     sctrlSEGetConfig((SEConfig*)&se_config);
-    se_config.umdregion = config.umdregion;
+    se_config.umdregion = umdregion_values[config.umdregion];
     sctrlSESetConfig((SEConfig*)&se_config);
     
     void* generate_umd_keys = (void*)sctrlHENFindFunction("ARKCompatLayer", "PSPCompat", 0x2EE76C36);

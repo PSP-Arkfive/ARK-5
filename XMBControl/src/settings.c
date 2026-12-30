@@ -201,11 +201,17 @@ static int processConfigLine(char* runlevel, char* path, char* enabled){
         if (strcasecmp(c, "us") == 0){
             config.umdregion = (opt)?1:0;
         }
-        else if (strcasecmp(c, "eu") == 0){
+        else if (strcasecmp(c, "eu") == 0 || strcasecmp(c, "jp") == 0){
             config.umdregion = (opt)?2:0;
         }
-        else if (strcasecmp(c, "jp") == 0){
+        else if (strcasecmp(c, "hk") == 0 || strcasecmp(c, "kr") == 0){
             config.umdregion = (opt)?3:0;
+        }
+        else if (strcasecmp(c, "au") == 0){
+            config.umdregion = (opt)?4:0;
+        }
+        else if (strcasecmp(c, "ru") == 0){
+            config.umdregion = (opt)?5:0;
         }
         return 1;
     }
@@ -381,7 +387,9 @@ void saveSettings(){
     switch (config.umdregion){
         case 1: processSetting(fd, line, "region_us", VSH_ONLY); break;
         case 2: processSetting(fd, line, "region_eu", VSH_ONLY); break;
-        case 3: processSetting(fd, line, "region_jp", VSH_ONLY); break;
+        case 3: processSetting(fd, line, "region_hk", VSH_ONLY); break;
+        case 4: processSetting(fd, line, "region_au", VSH_ONLY); break;
+        case 5: processSetting(fd, line, "region_ru", VSH_ONLY); break;
     }
     if (config.vshregion > 0){
         char tmp[64];
