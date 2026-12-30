@@ -71,6 +71,8 @@ enum
 // umdman.prx key buffer
 static void* umd_buf = NULL;
 
+static int (*_idStorageLookup)(u16 key, u32 offset, void *buf, u32 len);
+
 static int regions[] = {
     0, // default
     4, // America
@@ -215,6 +217,16 @@ int sctrlArkReplaceUmdKeys(){
 
     int res = -1;
 
+    // Default: put the console's own keys back
+    if (se_config->umdregion == UMD_REGION_DEFAULT){
+        if (umd_buf == NULL) return res;
+        for (int i = 0; i < 5; i++){
+            res = _idStorageLookup(0x102+i, 0, umd_buf+(512*i), 512);
+            if (res < 0) break;
+        }
+        sctrlFlushCache();
+        return res;
+    }
     // allocate memory buffer
     SceUID memid = sceKernelAllocPartitionMemory(2, "idsBuffer", PSP_SMEM_High, 512*0x20, NULL);
     if (memid < 0) goto fake_ids_end;
@@ -270,7 +282,6 @@ int sctrlArkReplaceUmdKeys(){
     return res;
 }
 
-static int (*_idStorageLookup)(u16 key, u32 offset, void *buf, u32 len);
 static int fakeIdStorageLookupForUmd(u16 key, u32 offset, void *buf, u32 len){
     // obtain buffer where UMD keys are stored in umdman.prx
     if (offset == 0 && key == 0x102){

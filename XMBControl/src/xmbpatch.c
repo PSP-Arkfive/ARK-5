@@ -1550,7 +1550,7 @@ int vshSetRegistryValuePatched(u32 *option, char *name, int size, int *value)
                             }
                         }
                     }
-                    else if (i == UMD_REGION && config.umdregion){
+                    else if (i == UMD_REGION){
                         recreate_umd_keys();
                     }
                     else if (i == USB_DEVICE || i == USB_READONLY){
