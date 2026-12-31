@@ -224,7 +224,6 @@ char* umdregion_settings[] = {
     "Region 3",
     "Region 4",
     "Region 5",
-    "Region 6",
 };
 
 // SEConfig value for each entry of umdregion_settings
@@ -232,10 +231,9 @@ static const u8 umdregion_values[] = {
     UMD_REGION_DEFAULT,
     UMD_REGION_AMERICA,
     UMD_REGION_EUROPE,
-    UMD_REGION_KOREA,
+    UMD_REGION_HONGKONG,
     UMD_REGION_AUSTRALIA,
-    UMD_REGION_HONGKONG + 2, // Russia (DVD Region 5)
-    UMD_REGION_HONGKONG + 1, // China (DVD Region 6)
+    UMD_REGION_HONGKONG + 1, // Russia
 };
 
 char* vshregion_settings[] = {

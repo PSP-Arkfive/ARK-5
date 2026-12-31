@@ -162,16 +162,13 @@ static void settingsHandler(const char* path, u8 enabled){
             se_config.umdregion = (enabled)?UMD_REGION_EUROPE:0;
         }
         else if (strcasecmp(c, "hk") == 0 || strcasecmp(c, "kr") == 0){
-            se_config.umdregion = (enabled)?UMD_REGION_KOREA:0;
-        }
-        else if (strcasecmp(c, "cn") == 0){
-            se_config.umdregion = (enabled)?UMD_REGION_HONGKONG+1:0; // China
+            se_config.umdregion = (enabled)?UMD_REGION_HONGKONG:0;
         }
         else if (strcasecmp(c, "au") == 0){
             se_config.umdregion = (enabled)?UMD_REGION_AUSTRALIA:0;
         }
         else if (strcasecmp(c, "ru") == 0){
-            se_config.umdregion = (enabled)?UMD_REGION_HONGKONG+2:0; // Russia
+            se_config.umdregion = (enabled)?UMD_REGION_HONGKONG+1:0; // Russia
         }
     }
     else if (strncasecmp(path, "fakeregion_", 11) == 0){

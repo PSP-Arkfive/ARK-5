@@ -78,11 +78,10 @@ static int regions[] = {
     4, // America
     5, // Europe
     3, // Japan
-    6, // Korea / Hong Kong (DVD Region 3)
+    6, // Korea
     9, // Oceania/Australia
-    6, // Hong Kong compatibility
-    10, // China (DVD Region 6)
-    12, // Russia (DVD Region 5)
+    10, // China/Hong Kong
+    12, // Russia
 };
 
 int GetHardwareInfo(u32 *ptachyon, u32 *pbaryon, u32 *ppommel, u32 *pmb, u64 *pfuseid)
