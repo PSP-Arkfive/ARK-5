@@ -151,7 +151,7 @@ STMOD_HANDLER sctrlHENSetStartModuleHandler(STMOD_HANDLER new_handler)
     STMOD_HANDLER prev = on_module_start_handler;
 
     // Register Handler
-    on_module_start_handler = (void *)(KERNELIFY(new_handler));
+    on_module_start_handler = new_handler ? (STMOD_HANDLER)KERNELIFY(new_handler) : NULL;
 
     // Return Previous Handler
     return prev;
