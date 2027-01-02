@@ -71,5 +71,9 @@ void patch_sceWlan_Driver(SceModule* mod);
 
 void patchSceNetWpa2(SceModule *mod);
 
+void patchWlanPreferWpa2(SceModule *mod);
+
+void patchWlanScanLimit(SceModule *mod);
+
 #endif
 
