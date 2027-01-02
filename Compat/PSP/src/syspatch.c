@@ -260,6 +260,7 @@ int ARKPSPOnModuleStart(SceModule * mod){
     if (strcmp(mod->modname, "sceWlan_Driver") == 0) {
         patch_sceWlan_Driver(mod);
         patch_Libertas_MAC(mod);
+        patchWlanScanLimit(mod);
         goto flush;
     }
 
@@ -322,6 +323,8 @@ int ARKPSPOnModuleStart(SceModule * mod){
     if (strcmp(mod->modname, "sceNetApctl_Library") == 0) {
         if (se_config->wpa2){
             patchSceNetWpa2(mod);
+            // done here and not on driver load, as settings might not be loaded by then
+            patchWlanPreferWpa2((SceModule*)sceKernelFindModuleByName("sceWlan_Driver"));
         }
         goto flush;
     }
